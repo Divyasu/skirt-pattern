@@ -4,10 +4,6 @@ Sewing patterns usually come in standard sizes (XS, S, M, L), but nobody's body 
 
 **🔗 Live app:** https://skirt-pattern-1.onrender.com/
 
-> The app runs on a free server, so the first load can take about a minute to wake up.
-
-![Preview](docs/screenshot.png)
-
 ## How it works
 
 Each skirt panel is a trapezoid:
