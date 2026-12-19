@@ -1,14 +1,15 @@
 import io, math
 from shapely.geometry import Polygon
 from reportlab.pdfgen import canvas
-from reportlab.lib.units import cm
+from reportlab.lib.units import inch
 
-PAPER = {"A4": (21.0, 29.7), "A3": (29.7, 42.0), "A2": (42.0, 59.4),
-         "A1": (59.4, 84.1), "A0": (84.1, 118.9)}
+# Paper sizes in inches (width, height)
+PAPER = {"A4": (8.27, 11.69), "US Letter": (8.5, 11.0), "A3": (11.69, 16.54),
+         "A2": (16.54, 23.39), "A1": (23.39, 33.11), "A0": (33.11, 46.81)}
 
 
 def skirt_panel(waist, length, ease, flare, top_allow, hem_allow, panels):
-    """Returns the finished shape, the cutting shape and the finished top width."""
+    """All values in inches. Returns finished shape, cutting shape, finished top width."""
     top = (waist + ease) / panels
     slope = flare / length
     stitch = [(0, 0), (top, 0), (top + flare, length), (-flare, length)]
@@ -21,7 +22,7 @@ def skirt_panel(waist, length, ease, flare, top_allow, hem_allow, panels):
 
 def make_pdf(stitch, cut, paper, info, top, panels):
     pw, ph = PAPER[paper]
-    margin, overlap = 1.0, 1.0
+    margin, overlap = 0.4, 0.4
     uw, uh = pw - 2 * margin, ph - 2 * margin
     minx, miny, maxx, maxy = cut.bounds
     stepx, stepy = uw - overlap, uh - overlap
@@ -29,21 +30,21 @@ def make_pdf(stitch, cut, paper, info, top, panels):
     rows = max(1, math.ceil((maxy - miny - overlap) / stepy))
 
     buf = io.BytesIO()
-    c = canvas.Canvas(buf, pagesize=(pw * cm, ph * cm))
+    c = canvas.Canvas(buf, pagesize=(pw * inch, ph * inch))
 
-    # Page 1: instructions and 10 cm scale check
-    c.scale(cm, cm)
-    c.setFont("Helvetica-Bold", 0.8)
-    c.drawString(2, ph - 2, f"A-line skirt pattern (1 panel, cut {panels})")
-    c.setFont("Helvetica", 0.5)
+    # Page 1: instructions and 4 inch scale check (drawing units are inches)
+    c.scale(inch, inch)
+    c.setFont("Helvetica-Bold", 0.3)
+    c.drawString(0.8, ph - 0.8, f"A-line skirt pattern (1 panel, cut {panels})")
+    c.setFont("Helvetica", 0.17)
     lines = info + [f"Paper: {paper} | Pattern pages: {rows * cols}",
                     "Print at 100% / 'Actual size'. Do NOT 'fit to page'.",
-                    "Check the square below measures exactly 10 cm."]
+                    "Check the square below measures exactly 4 inches."]
     for i, line in enumerate(lines):
-        c.drawString(2, ph - 3.2 - i * 0.8, line)
-    c.setLineWidth(0.05)
-    c.rect(2, 3, 10, 10)
-    c.drawString(2, 2.3, "10 cm x 10 cm")
+        c.drawString(0.8, ph - 1.3 - i * 0.3, line)
+    c.setLineWidth(0.02)
+    c.rect(0.8, 1.2, 4, 4)
+    c.drawString(0.8, 0.9, "4 in x 4 in")
     c.showPage()
 
     def P(x, y, ox, oy):
@@ -60,32 +61,32 @@ def make_pdf(stitch, cut, paper, info, top, panels):
     for r in range(rows):
         for col in range(cols):
             ox, oy = minx + col * stepx, miny + r * stepy
-            c.scale(cm, cm)
+            c.scale(inch, inch)
             c.saveState()
             clip = c.beginPath()
             clip.rect(margin, margin, uw, uh)
             c.clipPath(clip, stroke=0, fill=0)
 
-            c.setLineWidth(0.06)
+            c.setLineWidth(0.025)
             draw_poly([P(x, y, ox, oy) for x, y in list(cut.exterior.coords)[:-1]])
 
-            c.setDash(0.3, 0.2)
-            c.setLineWidth(0.03)
+            c.setDash(0.12, 0.08)
+            c.setLineWidth(0.012)
             draw_poly([P(x, y, ox, oy) for x, y in stitch])
             c.setDash()
 
             cx = top / 2
-            c.line(*P(cx, 3, ox, oy), *P(cx, stitch[2][1] - 3, ox, oy))
-            c.setFont("Helvetica", 0.6)
-            c.drawString(*P(cx + 0.5, stitch[2][1] / 2, ox, oy), f"GRAIN  |  CUT {panels}")
+            c.line(*P(cx, 1.2, ox, oy), *P(cx, stitch[2][1] - 1.2, ox, oy))
+            c.setFont("Helvetica", 0.22)
+            c.drawString(*P(cx + 0.2, stitch[2][1] / 2, ox, oy), f"GRAIN  |  CUT {panels}")
             c.restoreState()
 
-            c.setFont("Helvetica", 0.4)
-            c.drawString(margin, 0.4, f"Row {r + 1}, Column {chr(65 + col)}")
+            c.setFont("Helvetica", 0.15)
+            c.drawString(margin, 0.15, f"Row {r + 1}, Column {chr(65 + col)}")
             for mx, my in [(margin, margin), (pw - margin, margin),
                            (margin, ph - margin), (pw - margin, ph - margin)]:
-                c.line(mx - 0.3, my, mx + 0.3, my)
-                c.line(mx, my - 0.3, mx, my + 0.3)
+                c.line(mx - 0.12, my, mx + 0.12, my)
+                c.line(mx, my - 0.12, mx, my + 0.12)
             c.showPage()
 
     c.save()

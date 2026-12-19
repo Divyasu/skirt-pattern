@@ -1,4 +1,4 @@
-streamlit
+fastapi
+uvicorn
 shapely
 reportlab
-matplotlib
