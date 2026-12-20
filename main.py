@@ -14,8 +14,8 @@ CASING_ROOM = 0.25  # inches, so the elastic slides
 
 class SkirtInput(BaseModel):
     """FastAPI checks every request against this. Bad input returns a 422 error."""
-    waist: float = Field(31.0, gt=0, le=100)
-    length: float = Field(20.0, gt=0, le=60)
+    waist: float = Field(31.0, gt=10, le=100)
+    length: float = Field(20.0, gt=5, le=60)
     ease: float = Field(4.0, ge=0, le=30)
     flare: float = Field(7.0, ge=0, le=40)
     elastic: float = Field(0.5, ge=0, le=4)
