@@ -21,11 +21,11 @@
           <label><input type="radio" name="panels" value="4"><span>4 panels</span></label>
         </div>
         <div class="grid2">
-          <label>Waist (in)<input id="waist" type="number" step="0.25" min="0" value="31" inputmode="decimal"></label>
-          <label>Skirt length (in)<input id="length" type="number" step="0.25" min="0" value="20" inputmode="decimal"></label>
-          <label>Total ease (in)<input id="ease" type="number" step="0.25" min="0" value="4" inputmode="decimal">
+          <label>Waist (in)<input id="waist" type="number" max="100" step="0.25" min="0" value="31" inputmode="decimal"></label>
+          <label>Skirt length (in)<input id="length" type="number" max="60" step="0.25" min="0" value="20" inputmode="decimal"></label>
+          <label>Total ease (in)<input id="ease" type="number" max="30" step="0.25" min="0" value="4" inputmode="decimal">
             <small>Extra width so the skirt goes over your hips.</small></label>
-          <label>Flare per side (in)<input id="flare" type="number" step="0.25" min="0" value="7" inputmode="decimal">
+          <label>Flare per side (in)<input id="flare" type="number" max="40" step="0.25" min="0" value="7" inputmode="decimal">
             <small>How far each side slants out at the hem.</small></label>
         </div>
       </section>
@@ -33,8 +33,8 @@
       <section class="card">
         <h2>2. Finishing</h2>
         <div class="grid2">
-          <label>Elastic width (in)<input id="elastic" type="number" step="0.125" min="0" value="0.5" inputmode="decimal"></label>
-          <label>Extra length: casing + hem (in)<input id="extra" type="number" step="0.25" min="0" value="4" inputmode="decimal">
+          <label>Elastic width (in)<input id="elastic" type="number" max="4" step="0.125" min="0" value="0.5" inputmode="decimal"></label>
+          <label>Extra length: casing + hem (in)<input id="extra" type="number" max="20" step="0.25" min="0" value="4" inputmode="decimal">
             <small>The casing comes out of this; the rest is the double-fold hem.</small></label>
         </div>
       </section>
@@ -53,7 +53,7 @@
           <div><span class="muted">Hem edge</span><strong id="m-hem">–</strong></div>
           <div><span class="muted">Cut height</span><strong id="m-cut">–</strong></div>
         </div>
-        <p id="error" class="error" hidden></p>
+        <p id="error" class="error" role="alert" aria-live="polite" hidden></p>
         <svg id="preview" role="img" aria-label="Pattern preview"></svg>
         <p class="legend"><span class="key solid"></span> cutting line
           <span class="key dashed"></span> finished skirt</p>
