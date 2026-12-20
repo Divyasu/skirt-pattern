@@ -25,8 +25,13 @@ function showError(msg) {
 
 async function errorFrom(res) {
   const body = await res.json().catch(() => null);
-  const first = body && body.detail && body.detail[0];
-  return first ? first.msg.replace("Value error, ", "") : "Something went wrong.";
+  const detail = body && body.detail;
+  if (typeof detail === "string") return detail;
+  const first = detail && detail[0];
+  if (!first) return "Something went wrong.";
+  const field = first.loc && first.loc[first.loc.length - 1];
+  const msg = first.msg.replace("Value error, ", "");
+  return field && field !== "body" ? `${field}: ${msg}` : msg;
 }
 
 // ---------- preview ----------
@@ -35,11 +40,19 @@ async function updatePreview() {
   if (hasEmptyField(data)) { showError("Please fill in all the measurements."); return; }
 
   const myRequest = ++latestRequest;
-  const res = await fetch("/api/preview", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
+  let res;
+  try {
+    res = await fetch("/api/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  } catch {
+    if (myRequest === latestRequest) {
+      showError("Could not reach the server. It may be waking up, please try again in a moment.");
+    }
+    return;
+  }
   if (myRequest !== latestRequest) return;      // a newer request exists, ignore this one
 
   if (!res.ok) { showError(await errorFrom(res)); return; }
@@ -102,6 +115,8 @@ $("download").addEventListener("click", async () => {
     a.click();
     URL.revokeObjectURL(url);
     btn.textContent = `⬇️ Download again (${pages} pattern page(s) + 1 instruction page)`;
+  } catch {
+    showError("Could not reach the server. It may be waking up, please try again in a moment.");
   } finally {
     btn.disabled = false;
   }
@@ -109,8 +124,14 @@ $("download").addEventListener("click", async () => {
 
 // ---------- start-up ----------
 async function init() {
-  const papers = await (await fetch("/api/papers")).json();
-  $("paper").innerHTML = papers.map((p) => `<option>${p}</option>`).join("");
+  try {
+    const res = await fetch("/api/papers");
+    if (!res.ok) throw new Error("papers request failed");
+    const papers = await res.json();
+    $("paper").innerHTML = papers.map((p) => `<option>${p}</option>`).join("");
+  } catch {
+    showError("Could not load the paper sizes. The server may be waking up, please refresh in a moment.");
+  }
 
   // redraw 250 ms after the last change, so we don't call the server on every keystroke
   $("form").addEventListener("input", () => {

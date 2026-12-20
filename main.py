@@ -1,5 +1,6 @@
+from pathlib import Path
 from typing import Literal
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
@@ -7,6 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 from pattern import PAPER, skirt_panel, make_pdf
 
 app = FastAPI(title="Custom Skirt Pattern")
+STATIC_DIR = Path(__file__).parent / "static"
 CASING_ROOM = 0.25  # inches, so the elastic slides
 
 
@@ -59,7 +61,10 @@ def pdf(p: SkirtInput):
     info = [f"Waist {p.waist:.2f} in, ease {p.ease:.2f} in, length {p.length:.2f} in, flare {p.flare:.2f} in/side",
             f"Top: fold down {top_allow:.2f} in once for {p.elastic:.2f} in elastic.",
             f"Hem: {hem_allow:.2f} in allowance, double fold = {hem_allow / 2:.2f} in finished hem."]
-    data, pages = make_pdf(stitch, cut, p.paper, info, top, p.panels)
+    try:
+        data, pages = make_pdf(stitch, cut, p.paper, info, top, p.panels)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
     return Response(content=data, media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="skirt_pattern.pdf"',
                              "X-Pages": str(pages)})
@@ -72,7 +77,7 @@ def papers():
 
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    return FileResponse(STATIC_DIR / "index.html")
 
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

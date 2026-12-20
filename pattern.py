@@ -28,6 +28,11 @@ def make_pdf(stitch, cut, paper, info, top, panels):
     stepx, stepy = uw - overlap, uh - overlap
     cols = max(1, math.ceil((maxx - minx - overlap) / stepx))
     rows = max(1, math.ceil((maxy - miny - overlap) / stepy))
+    if rows * cols > 100:
+        raise ValueError(
+            f"These measurements would need {rows * cols} pattern pages. "
+            "Please check the length and flare, or choose a larger paper size."
+        )
 
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=(pw * inch, ph * inch))
